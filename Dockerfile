@@ -10,8 +10,9 @@ RUN CGO_ENABLED=0 go build -ldflags="-s -w" -o /out/claude2api ./cmd/server
 
 FROM alpine:3.24
 WORKDIR /app
-RUN apk add --no-cache ca-certificates
+RUN apk add --no-cache ca-certificates netcat-openbsd
 COPY --from=builder /out/claude2api .
 COPY config.example.yaml config.yaml
 EXPOSE 8787
-CMD ["./claude2api"]
+RUN mkdir -p /app/logs
+CMD ["sh", "-c", "exec ./claude2api >> /app/logs/claude2api_$(date +%Y%m%d%H%M).log 2>&1"]
